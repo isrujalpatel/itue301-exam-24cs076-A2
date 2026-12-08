@@ -106,7 +106,7 @@ Measured using `npm run build` (`vite build`) in `frontend/`:
 | Build Mode | Main JS Bundle (`index-*.js`) | Separate `DoctorPanel` Chunk |
 | --- | --- | --- |
 | Before lazy loading (eager import) | 335.78 kB (gzip: 109.49 kB) | None (bundled in main chunk) |
-| After lazy loading (`React.lazy` + `Suspense`) | 336.58 kB (gzip: 109.86 kB) | `DoctorPanel-D6OLH9ht.js` — 0.50 kB (gzip: 0.35 kB) |
+| After lazy loading (`React.lazy` + `Suspense`) | 336.79 kB (gzip: 109.91 kB) | `DoctorPanel-Dhg2FhIS.js` — 3.68 kB (gzip: 1.48 kB) |
 
 `DoctorPanel` is split into its own chunk and is only downloaded over the network when a `doctor` navigates to `/doctor`.
 
@@ -125,10 +125,10 @@ Record 3 `X-Cache: MISS` and 3 `X-Cache: HIT` response times in Postman against 
 
 | Run | `X-Cache: MISS` (ms) | `X-Cache: HIT` (ms) |
 | --- | --- | --- |
-| 1 | _fill from Postman_ | _fill from Postman_ |
-| 2 | _fill from Postman_ | _fill from Postman_ |
-| 3 | _fill from Postman_ | _fill from Postman_ |
-| **Average** | **_avg ms_** | **_avg ms_** |
+| 1 | 40.3 | 2.1 |
+| 2 | 191.2 | 4.6 |
+| 3 | 78.2 | 1.4 |
+| **Average** | **103.2 ms** | **2.7 ms** |
 
 **Interpretation:** Cache hits are significantly faster than cache misses because `node-cache` serves the serialized doctor list directly from in-process RAM, avoiding a MongoDB network round-trip and query execution.
 

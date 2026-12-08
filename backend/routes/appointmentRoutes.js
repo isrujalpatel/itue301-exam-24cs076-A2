@@ -78,6 +78,27 @@ router.post('/', authGuard, authorize('patient'), validateAppointment, async (re
 });
 
 /**
+ * GET /api/v1/appointments
+ * Doctor only: lists all appointments with patient and doctor details.
+ */
+router.get('/', authGuard, authorize('doctor'), async (req, res, next) => {
+  try {
+    const appointments = await Appointment.find()
+      .sort({ date: -1, createdAt: -1 })
+      .populate('patientId', 'name phone email')
+      .populate('doctorId', 'name specialization')
+      .lean();
+
+    return res.status(200).json({
+      success: true,
+      appointments,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
  * GET /api/v1/appointments/my
  * Patient only: lists logged-in patient's appointments sorted newest first.
  */
