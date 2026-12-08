@@ -94,7 +94,12 @@ export default function BookAppointmentPage() {
   return (
     <div className="container">
       <div className="card form-card">
-        <h2>Book an Appointment</h2>
+        <div className="page-header">
+          <h2>Book an Appointment</h2>
+          <p className="page-subtitle">
+            Choose your specialist, preferred 30-minute slot, and visit mode.
+          </p>
+        </div>
 
         {error && <div className="alert alert-error">{error}</div>}
         {bookedNo && (

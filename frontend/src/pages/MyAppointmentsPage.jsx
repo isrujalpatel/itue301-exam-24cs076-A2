@@ -80,7 +80,12 @@ export default function MyAppointmentsPage() {
 
   return (
     <div className="container">
-      <h2>My Appointments</h2>
+      <div className="page-header">
+        <h2>My Appointments</h2>
+        <p className="page-subtitle">
+          Track your upcoming clinic visits, filter by status or visit type, and manage bookings.
+        </p>
+      </div>
 
       <div className="filters-bar">
         <div className="form-group">

@@ -117,24 +117,21 @@ export default function DoctorPanel() {
 
   return (
     <div className="container">
-      <h2>Doctor Consultation Panel</h2>
+      <div className="page-header">
+        <h2>Doctor Consultation Panel</h2>
+        <p className="page-subtitle">
+          Manage your clinic availability and advance assigned patients through each visit stage.
+        </p>
+      </div>
       {error && <div className="alert alert-error">{error}</div>}
       {loading ? (
         <p>Loading doctor tools…</p>
       ) : (
-        <>
+        <div className="panel-stack">
           {myDoctor && (
-            <div className="card" style={{ marginBottom: '1.5rem' }}>
-              <h3 style={{ marginTop: 0 }}>My Availability</h3>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: '0.75rem',
-                }}
-              >
+            <div className="card">
+              <h3>My Availability</h3>
+              <div className="panel-row">
                 <div>
                   <strong>{myDoctor.name}</strong> ({myDoctor.specialization}) — ₹
                   {myDoctor.consultationFee}
@@ -153,30 +150,19 @@ export default function DoctorPanel() {
           )}
 
           <div className="card">
-            <h3 style={{ marginTop: 0 }}>My Assigned Appointments</h3>
+            <h3>My Assigned Appointments</h3>
             {appointments.length === 0 ? (
-              <p style={{ color: 'var(--muted)' }}>No appointments assigned to you yet.</p>
+              <p style={{ color: 'var(--muted)', margin: 0 }}>No appointments assigned to you yet.</p>
             ) : (
-              <div style={{ display: 'grid', gap: '0.75rem' }}>
+              <div className="panel-list">
                 {appointments.map((appt) => {
                   const next = NEXT_STATUS[appt.status];
                   return (
-                    <div
-                      key={appt._id}
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        flexWrap: 'wrap',
-                        gap: '0.75rem',
-                        padding: '0.75rem 0',
-                        borderBottom: '1px solid var(--border)',
-                      }}
-                    >
+                    <div key={appt._id} className="panel-row">
                       <div>
                         <strong>#{appt.appointmentNo}</strong> — {appt.patientId?.name || 'Patient'} (
                         {appt.patientId?.phone || 'N/A'}) on {formatDate(appt.date)} at{' '}
-                        {appt.timeSlot} ({appt.visitType}) • <strong>Status:</strong> {appt.status}
+                        {appt.timeSlot} ({appt.visitType}) <span className="badge-soft">{appt.status}</span>
                       </div>
                       {next && (
                         <button
@@ -193,7 +179,7 @@ export default function DoctorPanel() {
               </div>
             )}
           </div>
-        </>
+        </div>
       )}
     </div>
   );

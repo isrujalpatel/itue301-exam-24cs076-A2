@@ -1,9 +1,10 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function NavBar() {
   const { user, token, role, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   function handleLogout() {
     logout();
@@ -13,10 +14,12 @@ export default function NavBar() {
   const brandTarget = !token
     ? '/'
     : role === 'admin'
-      ? '/admin'
+      ? '/admin?tab=doctors'
       : role === 'doctor'
         ? '/doctor'
         : '/my-appointments';
+
+  const adminTab = new URLSearchParams(location.search).get('tab') || 'doctors';
 
   return (
     <nav className="navbar">
@@ -25,9 +28,7 @@ export default function NavBar() {
       </Link>
 
       <div className="navbar-links">
-        {!token ? (
-          <Link to="/">Login</Link>
-        ) : (
+        {token && (
           <>
             {role === 'patient' && (
               <>
@@ -35,8 +36,28 @@ export default function NavBar() {
                 <Link to="/my-appointments">My Appointments</Link>
               </>
             )}
-            {role === 'doctor' && <Link to="/doctor">Doctor Panel</Link>}
-            {role === 'admin' && <Link to="/admin">Admin Panel</Link>}
+            {role === 'admin' && (
+              <>
+                <Link
+                  to="/admin?tab=doctors"
+                  style={adminTab === 'doctors' ? { color: 'var(--primary)', background: 'var(--primary-soft)' } : undefined}
+                >
+                  Manage Doctors
+                </Link>
+                <Link
+                  to="/admin?tab=users"
+                  style={adminTab === 'users' ? { color: 'var(--primary)', background: 'var(--primary-soft)' } : undefined}
+                >
+                  Registered Users
+                </Link>
+                <Link
+                  to="/admin?tab=appointments"
+                  style={adminTab === 'appointments' ? { color: 'var(--primary)', background: 'var(--primary-soft)' } : undefined}
+                >
+                  Appointments
+                </Link>
+              </>
+            )}
             <span style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>
               {user?.name} ({role})
             </span>

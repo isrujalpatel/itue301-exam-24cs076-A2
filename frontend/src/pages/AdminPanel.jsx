@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import apiClient from '../api/client';
 import { useAuth } from '../context/AuthContext';
 
@@ -15,6 +15,8 @@ function formatDate(dateInput) {
 export default function AdminPanel() {
   const { token, role, logout } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const activeTab = searchParams.get('tab') || 'doctors';
 
   const [doctors, setDoctors] = useState([]);
   const [users, setUsers] = useState([]);
@@ -107,128 +109,125 @@ export default function AdminPanel() {
 
   return (
     <div className="container">
-      <h2>Admin Clinic Dashboard</h2>
+      <div className="page-header">
+        <h2>Admin Clinic Dashboard</h2>
+        <p className="page-subtitle">
+          Manage clinic doctors, monitor registered users, and oversee all appointments.
+        </p>
+      </div>
       {error && <div className="alert alert-error">{error}</div>}
       {success && <div className="alert alert-success">{success}</div>}
 
       {loading ? (
         <p>Loading clinic data…</p>
       ) : (
-        <>
-          <div className="card" style={{ marginBottom: '1.5rem' }}>
-            <h3 style={{ marginTop: 0 }}>Add New Doctor</h3>
-            <form
-              onSubmit={handleAddDoctor}
-              style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'flex-end' }}
-            >
-              <div className="form-group" style={{ flex: '1 1 180px', marginBottom: 0 }}>
-                <label htmlFor="docName">Name</label>
-                <input
-                  id="docName"
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="form-group" style={{ flex: '1 1 180px', marginBottom: 0 }}>
-                <label htmlFor="docSpec">Specialization</label>
-                <input
-                  id="docSpec"
-                  type="text"
-                  value={specialization}
-                  onChange={(e) => setSpecialization(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="form-group" style={{ flex: '0 1 140px', marginBottom: 0 }}>
-                <label htmlFor="docFee">Fee (₹100–5000)</label>
-                <input
-                  id="docFee"
-                  type="number"
-                  min={100}
-                  max={5000}
-                  value={consultationFee}
-                  onChange={(e) => setConsultationFee(e.target.value)}
-                  required
-                />
-              </div>
-              <button type="submit" className="btn btn-primary">
-                Add Doctor
-              </button>
-            </form>
-          </div>
-
-          <div className="card" style={{ marginBottom: '1.5rem' }}>
-            <h3 style={{ marginTop: 0 }}>Manage Doctors ({doctors.length})</h3>
-            <div style={{ display: 'grid', gap: '0.65rem' }}>
-              {doctors.map((doc) => (
-                <div
-                  key={doc._id}
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    padding: '0.5rem 0',
-                    borderBottom: '1px solid var(--border)',
-                  }}
+        <div className="panel-stack">
+          {activeTab === 'doctors' && (
+            <>
+              <div className="card">
+                <h3>Add New Doctor</h3>
+                <form
+                  onSubmit={handleAddDoctor}
+                  style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'flex-end' }}
                 >
-                  <div>
-                    <strong>{doc.name}</strong> — {doc.specialization} (₹{doc.consultationFee})
+                  <div className="form-group" style={{ flex: '1 1 180px', marginBottom: 0 }}>
+                    <label htmlFor="docName">Name</label>
+                    <input
+                      id="docName"
+                      type="text"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      required
+                    />
                   </div>
-                  <button
-                    type="button"
-                    className={`btn ${doc.isAvailable ? 'btn-primary' : 'btn-secondary'}`}
-                    onClick={() => handleToggleAvailability(doc._id)}
-                  >
-                    {doc.isAvailable ? 'Available' : 'Unavailable'}
+                  <div className="form-group" style={{ flex: '1 1 180px', marginBottom: 0 }}>
+                    <label htmlFor="docSpec">Specialization</label>
+                    <input
+                      id="docSpec"
+                      type="text"
+                      value={specialization}
+                      onChange={(e) => setSpecialization(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="form-group" style={{ flex: '0 1 140px', marginBottom: 0 }}>
+                    <label htmlFor="docFee">Fee (₹100–5000)</label>
+                    <input
+                      id="docFee"
+                      type="number"
+                      min={100}
+                      max={5000}
+                      value={consultationFee}
+                      onChange={(e) => setConsultationFee(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <button type="submit" className="btn btn-primary">
+                    Add Doctor
                   </button>
-                </div>
-              ))}
-            </div>
-          </div>
+                </form>
+              </div>
 
-          <div className="card" style={{ marginBottom: '1.5rem' }}>
-            <h3 style={{ marginTop: 0 }}>Registered Users ({users.length})</h3>
-            <div style={{ display: 'grid', gap: '0.5rem' }}>
-              {users.map((u) => (
-                <div
-                  key={u._id}
-                  style={{
-                    padding: '0.45rem 0',
-                    borderBottom: '1px solid var(--border)',
-                  }}
-                >
-                  <strong>{u.name}</strong> ({u.email}) — Role: <strong>{u.role}</strong> • Phone:{' '}
-                  {u.phone}
+              <div className="card">
+                <h3>Manage Doctors ({doctors.length})</h3>
+                <div className="panel-list">
+                  {doctors.map((doc) => (
+                    <div key={doc._id} className="panel-row">
+                      <div>
+                        <strong>{doc.name}</strong> — {doc.specialization} (₹{doc.consultationFee})
+                      </div>
+                      <button
+                        type="button"
+                        className={`btn ${doc.isAvailable ? 'btn-primary' : 'btn-secondary'}`}
+                        onClick={() => handleToggleAvailability(doc._id)}
+                      >
+                        {doc.isAvailable ? 'Available' : 'Unavailable'}
+                      </button>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </div>
+              </div>
+            </>
+          )}
 
-          <div className="card">
-            <h3 style={{ marginTop: 0 }}>All Clinic Appointments ({appointments.length})</h3>
-            {appointments.length === 0 ? (
-              <p style={{ color: 'var(--muted)' }}>No appointments booked yet.</p>
-            ) : (
-              <div style={{ display: 'grid', gap: '0.5rem' }}>
-                {appointments.map((appt) => (
-                  <div
-                    key={appt._id}
-                    style={{
-                      padding: '0.5rem 0',
-                      borderBottom: '1px solid var(--border)',
-                    }}
-                  >
-                    <strong>#{appt.appointmentNo}</strong> — {appt.patientId?.name || 'Patient'} →{' '}
-                    {appt.doctorId?.name || 'Doctor'} on {formatDate(appt.date)} at {appt.timeSlot} (
-                    {appt.visitType}, ₹{appt.fee}) • <strong>{appt.status}</strong>
+          {activeTab === 'users' && (
+            <div className="card">
+              <h3>Registered Users ({users.length})</h3>
+              <div className="panel-list">
+                {users.map((u) => (
+                  <div key={u._id} className="panel-row">
+                    <div>
+                      <strong>{u.name}</strong> ({u.email}) • Phone: {u.phone}
+                    </div>
+                    <span className="badge-soft">{u.role}</span>
                   </div>
                 ))}
               </div>
-            )}
-          </div>
-        </>
+            </div>
+          )}
+
+          {activeTab === 'appointments' && (
+            <div className="card">
+              <h3>All Clinic Appointments ({appointments.length})</h3>
+              {appointments.length === 0 ? (
+                <p style={{ color: 'var(--muted)', margin: 0 }}>No appointments booked yet.</p>
+              ) : (
+                <div className="panel-list">
+                  {appointments.map((appt) => (
+                    <div key={appt._id} className="panel-row">
+                      <div>
+                        <strong>#{appt.appointmentNo}</strong> — {appt.patientId?.name || 'Patient'} →{' '}
+                        {appt.doctorId?.name || 'Doctor'} on {formatDate(appt.date)} at {appt.timeSlot} (
+                        {appt.visitType}, ₹{appt.fee})
+                      </div>
+                      <span className="badge-soft">{appt.status}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       )}
     </div>
   );
