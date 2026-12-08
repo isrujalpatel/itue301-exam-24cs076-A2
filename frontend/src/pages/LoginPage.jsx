@@ -32,7 +32,13 @@ export default function LoginPage() {
         const res = await apiClient.post('/auth/login', { email, password });
         const { user, token } = res.data;
         login(user, token);
-        navigate(user.role === 'doctor' ? '/doctor' : '/my-appointments');
+        const dest =
+          user.role === 'admin'
+            ? '/admin'
+            : user.role === 'doctor'
+              ? '/doctor'
+              : '/my-appointments';
+        navigate(dest);
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Authentication failed. Please try again.');

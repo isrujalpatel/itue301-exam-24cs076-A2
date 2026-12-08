@@ -53,8 +53,26 @@ async function seed() {
       password: hashedPassword,
       phone: '9876543210',
       role: 'doctor',
+      doctorProfileId: doctors[0]._id,
     });
     console.log('Seeded sample doctor login: doctor@medislot.com / doctor123');
+  } else {
+    existingDoctorUser.doctorProfileId = doctors[0]._id;
+    await existingDoctorUser.save();
+  }
+
+  const adminEmail = 'admin@medislot.com';
+  const existingAdminUser = await User.findOne({ email: adminEmail });
+  if (!existingAdminUser) {
+    const hashedPassword = await bcrypt.hash('admin123', 10);
+    await User.create({
+      name: 'MediSlot Admin',
+      email: adminEmail,
+      password: hashedPassword,
+      phone: '9876543211',
+      role: 'admin',
+    });
+    console.log('Seeded sample admin login: admin@medislot.com / admin123');
   }
 
   await mongoose.disconnect();

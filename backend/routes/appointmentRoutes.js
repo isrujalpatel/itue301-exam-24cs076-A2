@@ -1,6 +1,7 @@
 const express = require('express');
 const Appointment = require('../models/Appointment');
 const Doctor = require('../models/Doctor');
+const User = require('../models/User');
 const authGuard = require('../middleware/authGuard');
 const authorize = require('../middleware/authorize');
 const validateAppointment = require('../middleware/validateAppointment');
@@ -79,11 +80,20 @@ router.post('/', authGuard, authorize('patient'), validateAppointment, async (re
 
 /**
  * GET /api/v1/appointments
- * Doctor only: lists all appointments with patient and doctor details.
+ * Doctor (assigned appointments only) or Admin (all appointments).
  */
-router.get('/', authGuard, authorize('doctor'), async (req, res, next) => {
+router.get('/', authGuard, authorize('doctor', 'admin'), async (req, res, next) => {
   try {
-    const appointments = await Appointment.find()
+    const filter = {};
+    if (req.user.role === 'doctor') {
+      const doctorUser = await User.findById(req.user.id).lean();
+      if (!doctorUser?.doctorProfileId) {
+        return res.status(200).json({ success: true, appointments: [] });
+      }
+      filter.doctorId = doctorUser.doctorProfileId;
+    }
+
+    const appointments = await Appointment.find(filter)
       .sort({ date: -1, createdAt: -1 })
       .populate('patientId', 'name phone email')
       .populate('doctorId', 'name specialization')
@@ -161,9 +171,9 @@ router.patch('/:id/cancel', authGuard, async (req, res, next) => {
 
 /**
  * PATCH /api/v1/appointments/:id/status
- * Doctor only: moves appointment status forward one step at a time.
+ * Doctor (assigned appointments only) or Admin: moves appointment status forward one step at a time.
  */
-router.patch('/:id/status', authGuard, authorize('doctor'), async (req, res, next) => {
+router.patch('/:id/status', authGuard, authorize('doctor', 'admin'), async (req, res, next) => {
   try {
     const appointment = await Appointment.findById(req.params.id);
     if (!appointment) {
@@ -171,6 +181,19 @@ router.patch('/:id/status', authGuard, authorize('doctor'), async (req, res, nex
         success: false,
         message: 'Appointment not found',
       });
+    }
+
+    if (req.user.role === 'doctor') {
+      const doctorUser = await User.findById(req.user.id).lean();
+      if (
+        !doctorUser?.doctorProfileId ||
+        appointment.doctorId.toString() !== doctorUser.doctorProfileId.toString()
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: 'Forbidden: you can only update appointments assigned to you',
+        });
+      }
     }
 
     const currentIndex = STATUS_PROGRESSION.indexOf(appointment.status);

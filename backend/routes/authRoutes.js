@@ -38,6 +38,7 @@ router.post('/register', async (req, res, next) => {
         email: user.email,
         phone: user.phone,
         role: user.role,
+        doctorProfileId: user.doctorProfileId || null,
       },
     });
   } catch (err) {
@@ -91,6 +92,7 @@ router.post('/login', async (req, res, next) => {
         email: user.email,
         phone: user.phone,
         role: user.role,
+        doctorProfileId: user.doctorProfileId || null,
       },
     });
   } catch (err) {

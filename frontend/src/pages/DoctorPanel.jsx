@@ -19,10 +19,10 @@ function formatDate(dateInput) {
 }
 
 export default function DoctorPanel() {
-  const { token, role, logout } = useAuth();
+  const { user, token, role, logout } = useAuth();
   const navigate = useNavigate();
 
-  const [doctors, setDoctors] = useState([]);
+  const [myDoctor, setMyDoctor] = useState(null);
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -44,7 +44,12 @@ export default function DoctorPanel() {
           }),
         ]);
         if (!ignore) {
-          setDoctors(docRes.data.doctors || []);
+          const allDocs = docRes.data.doctors || [];
+          const matchedDoc =
+            allDocs.find((d) => d._id === user?.doctorProfileId) ||
+            allDocs.find((d) => d.name === user?.name) ||
+            null;
+          setMyDoctor(matchedDoc);
           setAppointments(apptRes.data.appointments || []);
         }
       } catch (err) {
@@ -66,18 +71,18 @@ export default function DoctorPanel() {
     return () => {
       ignore = true;
     };
-  }, [token, logout, navigate]);
+  }, [token, user, logout, navigate]);
 
-  async function handleToggleAvailability(doctorId) {
+  async function handleToggleAvailability() {
+    if (!myDoctor) return;
     setError('');
     try {
       const res = await apiClient.patch(
-        `/doctors/${doctorId}`,
+        `/doctors/${myDoctor._id}`,
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      const updated = res.data.doctor;
-      setDoctors((prev) => prev.map((d) => (d._id === updated._id ? updated : d)));
+      setMyDoctor(res.data.doctor);
     } catch (err) {
       if (err.response?.status === 401) {
         logout();
@@ -118,39 +123,39 @@ export default function DoctorPanel() {
         <p>Loading doctor tools…</p>
       ) : (
         <>
-          <div className="card" style={{ marginBottom: '1.5rem' }}>
-            <h3 style={{ marginTop: 0 }}>Doctor Availability</h3>
-            <div style={{ display: 'grid', gap: '0.75rem' }}>
-              {doctors.map((doc) => (
-                <div
-                  key={doc._id}
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    padding: '0.6rem 0',
-                    borderBottom: '1px solid var(--border)',
-                  }}
-                >
-                  <div>
-                    <strong>{doc.name}</strong> ({doc.specialization}) — ₹{doc.consultationFee}
-                  </div>
-                  <button
-                    type="button"
-                    className={`btn ${doc.isAvailable ? 'btn-primary' : 'btn-secondary'}`}
-                    onClick={() => handleToggleAvailability(doc._id)}
-                  >
-                    {doc.isAvailable ? 'Available (Click to Disable)' : 'Unavailable (Click to Enable)'}
-                  </button>
+          {myDoctor && (
+            <div className="card" style={{ marginBottom: '1.5rem' }}>
+              <h3 style={{ marginTop: 0 }}>My Availability</h3>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '0.75rem',
+                }}
+              >
+                <div>
+                  <strong>{myDoctor.name}</strong> ({myDoctor.specialization}) — ₹
+                  {myDoctor.consultationFee}
                 </div>
-              ))}
+                <button
+                  type="button"
+                  className={`btn ${myDoctor.isAvailable ? 'btn-primary' : 'btn-secondary'}`}
+                  onClick={handleToggleAvailability}
+                >
+                  {myDoctor.isAvailable
+                    ? 'Available (Click to Set Unavailable)'
+                    : 'Unavailable (Click to Set Available)'}
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="card">
-            <h3 style={{ marginTop: 0 }}>Patient Appointments</h3>
+            <h3 style={{ marginTop: 0 }}>My Assigned Appointments</h3>
             {appointments.length === 0 ? (
-              <p style={{ color: 'var(--muted)' }}>No appointments booked yet.</p>
+              <p style={{ color: 'var(--muted)' }}>No appointments assigned to you yet.</p>
             ) : (
               <div style={{ display: 'grid', gap: '0.75rem' }}>
                 {appointments.map((appt) => {
@@ -169,9 +174,9 @@ export default function DoctorPanel() {
                       }}
                     >
                       <div>
-                        <strong>#{appt.appointmentNo}</strong> — {appt.patientId?.name || 'Patient'} with{' '}
-                        {appt.doctorId?.name || 'Doctor'} on {formatDate(appt.date)} at {appt.timeSlot} (
-                        {appt.visitType}) • <strong>Status:</strong> {appt.status}
+                        <strong>#{appt.appointmentNo}</strong> — {appt.patientId?.name || 'Patient'} (
+                        {appt.patientId?.phone || 'N/A'}) on {formatDate(appt.date)} at{' '}
+                        {appt.timeSlot} ({appt.visitType}) • <strong>Status:</strong> {appt.status}
                       </div>
                       {next && (
                         <button
