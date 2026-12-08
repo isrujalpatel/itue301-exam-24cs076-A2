@@ -15,7 +15,7 @@ async function seed() {
   await Doctor.deleteMany({});
   const doctors = await Doctor.insertMany([
     {
-      name: 'Dr. Aarav Mehta',
+      name: 'Dr. Jay Jadav',
       specialization: 'Cardiology',
       consultationFee: 500,
       isAvailable: true,
@@ -48,7 +48,7 @@ async function seed() {
   if (!existingDoctorUser) {
     const hashedPassword = await bcrypt.hash('doctor123', 10);
     await User.create({
-      name: 'Dr. Aarav Mehta',
+      name: 'Dr. Jay Jadav',
       email: doctorEmail,
       password: hashedPassword,
       phone: '9876543210',
